@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Artemis Map Check: can you trust the distances on your cell map?</title>
+<meta name="description" content="Artemis Map Check compares AnchorMap, t-SNE, UMAP, PaCMAP, PHATE and PCA on two public single-cell datasets and scores how well each map keeps neighbours and distances between cell types.">
+<meta property="og:title" content="Artemis Map Check: can you trust the distances on your cell map?">
+<meta property="og:description" content="Six embeddings of PBMC 3k and Paul 2015 myeloid progenitors, scored for local and global fidelity, with an interactive distance check you can click through.">
+<meta property="og:image" content="https://logan196.github.io/artemis-map-check/assets/og-image.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Artemis Map Check: can you trust the distances on your cell map?">
+<meta name="twitter:description" content="Six embeddings of PBMC 3k and Paul 2015 myeloid progenitors, scored for local and global fidelity, with an interactive distance check you can click through.">
+<meta name="twitter:image" content="https://logan196.github.io/artemis-map-check/assets/og-image.png">
+<meta name="theme-color" content="#0b1f2a">
+<link rel="icon" href="assets/artemis_mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/intro_inside.css">
+<link rel="stylesheet" href="assets/style.css">
+<script>(function(){try{var d=document.documentElement,q=new URLSearchParams(location.search),r=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,seen=sessionStorage.getItem('artemis_mapcheck_intro');if(r||seen||q.has('skip')){d.classList.add('nointro')}else{d.classList.add('intro-on')}}catch(e){document.documentElement.classList.add('nointro')}})();</script>
+</head>
+<body>
+<div id="intro" class="ix" role="dialog" aria-label="Welcome">
+ <button class="skip" id="skip" type="button">Skip intro</button>
+ <div class="ix-stage">
+  <svg class="ix-dodec" viewBox="-17 -18 34 36" aria-hidden="true"><g class="glow"><line class="h" x1="-10.80" y1="10.83" x2="-8.90" y2="2.61" style="animation-delay:0.15s"/><line class="h" x1="-11.48" y1="-7.60" x2="-8.90" y2="2.61" style="animation-delay:0.20s"/><line class="h" x1="-11.48" y1="-7.60" x2="-14.99" y2="-5.70" style="animation-delay:0.25s"/><line class="h" x1="-11.48" y1="-7.60" x2="-1.81" y2="-13.92" style="animation-delay:0.30s"/><line class="h" x1="7.48" y1="10.83" x2="2.38" y2="2.61" style="animation-delay:0.35s"/><line class="h" x1="6.77" y1="-7.60" x2="-1.81" y2="-13.92" style="animation-delay:0.40s"/><line class="h" x1="6.77" y1="-7.60" x2="2.38" y2="2.61" style="animation-delay:0.45s"/><line class="h" x1="6.77" y1="-7.60" x2="14.54" y2="-5.70" style="animation-delay:0.50s"/><line class="h" x1="0.68" y1="-15.90" x2="-1.81" y2="-13.92" style="animation-delay:0.55s"/><line class="h" x1="-8.90" y1="2.61" x2="2.38" y2="2.61" style="animation-delay:0.60s"/><line class="v" x1="11.48" y1="7.60" x2="8.90" y2="-2.61" pathLength="1" style="animation-delay:0.200s"/><line class="v" x1="10.80" y1="-10.83" x2="14.54" y2="-5.70" pathLength="1" style="animation-delay:0.255s"/><line class="v" x1="-6.78" y1="7.60" x2="1.81" y2="13.92" pathLength="1" style="animation-delay:0.310s"/><line class="v" x1="-7.48" y1="-10.83" x2="-2.38" y2="-2.61" pathLength="1" style="animation-delay:0.365s"/><line class="v" x1="-10.80" y1="10.83" x2="-0.68" y2="15.90" pathLength="1" style="animation-delay:0.420s"/><line class="v" x1="7.48" y1="10.83" x2="-0.68" y2="15.90" pathLength="1" style="animation-delay:0.475s"/><line class="v" x1="11.48" y1="7.60" x2="1.81" y2="13.92" pathLength="1" style="animation-delay:0.530s"/><line class="v" x1="10.80" y1="-10.83" x2="8.90" y2="-2.61" pathLength="1" style="animation-delay:0.585s"/><line class="v" x1="1.81" y1="13.92" x2="-0.68" y2="15.90" pathLength="1" style="animation-delay:0.640s"/><line class="v" x1="-6.78" y1="7.60" x2="-14.54" y2="5.70" pathLength="1" style="animation-delay:0.695s"/><line class="v" x1="-7.48" y1="-10.83" x2="0.68" y2="-15.90" pathLength="1" style="animation-delay:0.750s"/><line class="v" x1="-10.80" y1="10.83" x2="-14.54" y2="5.70" pathLength="1" style="animation-delay:0.805s"/><line class="v" x1="15.00" y1="5.70" x2="14.54" y2="-5.70" pathLength="1" style="animation-delay:0.860s"/><line class="v" x1="7.48" y1="10.83" x2="15.00" y2="5.70" pathLength="1" style="animation-delay:0.915s"/><line class="v" x1="10.80" y1="-10.83" x2="0.68" y2="-15.90" pathLength="1" style="animation-delay:0.970s"/><line class="v" x1="11.48" y1="7.60" x2="15.00" y2="5.70" pathLength="1" style="animation-delay:1.025s"/><line class="v" x1="-6.78" y1="7.60" x2="-2.38" y2="-2.61" pathLength="1" style="animation-delay:1.080s"/><line class="v" x1="-2.38" y1="-2.61" x2="8.90" y2="-2.61" pathLength="1" style="animation-delay:1.135s"/><line class="v" x1="-14.54" y1="5.70" x2="-14.99" y2="-5.70" pathLength="1" style="animation-delay:1.190s"/><line class="v" x1="-7.48" y1="-10.83" x2="-14.99" y2="-5.70" pathLength="1" style="animation-delay:1.245s"/></g></svg>
+  <svg class="ix-pts" viewBox="-17 -18 34 36" aria-hidden="true"><circle r="0.55" style="--x:-14.99px;--y:-5.70px;animation-delay:0.85s;fill:#7FB8BE"/><circle r="0.55" style="--x:-14.54px;--y:5.70px;animation-delay:0.89s;fill:#CFE4E6"/><circle r="0.55" style="--x:-11.48px;--y:-7.60px;animation-delay:0.92s;fill:#3cc0ad"/><circle r="0.55" style="--x:-10.80px;--y:10.83px;animation-delay:0.95s;fill:#7FB8BE"/><circle r="0.55" style="--x:-8.90px;--y:2.61px;animation-delay:0.99s;fill:#CFE4E6"/><circle r="0.55" style="--x:-7.48px;--y:-10.83px;animation-delay:1.02s;fill:#3cc0ad"/><circle r="0.55" style="--x:-6.78px;--y:7.60px;animation-delay:1.06s;fill:#7FB8BE"/><circle r="0.55" style="--x:-2.38px;--y:-2.61px;animation-delay:1.09s;fill:#CFE4E6"/><circle r="0.55" style="--x:-1.81px;--y:-13.92px;animation-delay:1.13s;fill:#3cc0ad"/><circle r="0.55" style="--x:-0.68px;--y:15.90px;animation-delay:1.17s;fill:#7FB8BE"/><circle r="0.55" style="--x:0.68px;--y:-15.90px;animation-delay:1.20s;fill:#CFE4E6"/><circle r="0.55" style="--x:1.81px;--y:13.92px;animation-delay:1.23s;fill:#3cc0ad"/><circle r="0.55" style="--x:2.38px;--y:2.61px;animation-delay:1.27s;fill:#7FB8BE"/><circle r="0.55" style="--x:6.77px;--y:-7.60px;animation-delay:1.31s;fill:#CFE4E6"/><circle r="0.55" style="--x:7.48px;--y:10.83px;animation-delay:1.34s;fill:#3cc0ad"/><circle r="0.55" style="--x:8.90px;--y:-2.61px;animation-delay:1.38s;fill:#7FB8BE"/><circle r="0.55" style="--x:10.80px;--y:-10.83px;animation-delay:1.41s;fill:#CFE4E6"/><circle r="0.55" style="--x:11.48px;--y:7.60px;animation-delay:1.45s;fill:#3cc0ad"/><circle r="0.55" style="--x:14.54px;--y:-5.70px;animation-delay:1.48s;fill:#7FB8BE"/><circle r="0.55" style="--x:15.00px;--y:5.70px;animation-delay:1.52s;fill:#CFE4E6"/></svg>
+  <div class="ix-core" aria-hidden="true"><div class="ix-face"><span class="ix-a"><img src="assets/artemis_mark.svg" alt=""></span></div></div>
+ </div>
+ <div class="welcome"><div class="w" id="welcome-name">Artemis Map Check</div><div class="s">Public single-cell maps, checked by Artemis Biolabs</div></div>
+ <div class="load"><div class="bar"><i></i></div><div>Preparing the maps <span class="dots"><span></span><span></span><span></span></span></div></div>
+</div>
+
+
+<header class="band dark hero" id="top">
+ <div class="wrap">
+  <nav aria-label="Sections">
+   <a class="brand" href="#top"><img src="assets/artemis_mark.svg" alt="Artemis Biolabs"><span>Artemis Biolabs <small>Map Check</small></span></a>
+   <a class="lnk" href="#compare">Compare</a>
+   <a class="lnk" href="#why">Why</a>
+   <a class="lnk" href="#demo">Distance demo</a>
+   <a class="lnk" href="#groups">Cell types</a>
+   <a class="lnk" href="#shepard">Distances</a>
+   <a class="lnk" href="#genes">Genes</a>
+   <a class="lnk" href="#scores">Scores</a>
+   <a class="lnk" href="#how">How we ran it</a>
+   <a class="lnk" href="#refs">References</a>
+  </nav>
+  <div class="hero herotop" style="padding-top:clamp(22px,3.5vw,48px)">
+   <div>
+    <p class="eyebrow">Artemis Map Check, built on AnchorMap</p>
+    <h1>Map <em>Check</em></h1>
+    <p class="tag">Keep the neighbours. Check the distances between cell types.</p>
+    <p class="sub"><b>AnchorMap is one embedding algorithm.</b> Artemis Map Check is an audit of embeddings: it runs six methods on the same data, scores each against the biology in the 50-component PCA space, and flags where a map moves cell types closer or farther than they really are. AnchorMap adds anchors to t-SNE so the large-scale layout survives. We ran it next to t-SNE, UMAP, PaCMAP, PHATE and PCA on two public single-cell datasets, <b>PBMC 3k</b> (2,638 blood cells, 8 types) and <b>Paul 2015</b> (2,730 mouse myeloid progenitors, 19 clusters), and scored every map against the same 50-component PCA space.</p>
+   </div>
+   <div class="hstats" id="hstats"></div>
+  </div>
+  <div class="ctl">
+   <span class="lbl">Dataset</span>
+   <div class="seg" id="heroDs" data-role="ds"></div>
+   <span class="lbl">Colour</span>
+   <div class="seg" id="heroCol"><button data-c="type" aria-pressed="true">Cell type</button><button data-c="pos" aria-pressed="false">Position in PC1 to PC3</button></div>
+  </div>
+  <div class="trio" id="heroTrio"></div>
+  <div class="legend" id="heroLegend"></div>
+  <p class="caption"><b class="t">Figure 1.</b> Left: the first three principal components of the data, which you can drag to rotate. Middle and right: the AnchorMap and UMAP embeddings of the same cells, computed from all 50 components. With cell-type colours, look at which types sit next to each other. With position colours, each cell keeps one colour across all three panels, taken from its PC1, PC2 and PC3 values, so a smooth colour gradient that survives in 2-D means the layout follows the data. Every map is rotated and reflected to best match PC1 and PC2; this changes no distances. The 3-D view is scaled to the central 99.2% of cells on each axis, so a few distant cells sit at the panel edge. <span id="heroCap"></span></p>
+ </div>
+</header>
+
+
+<section class="band" id="compare">
+ <div class="wrap">
+  <div class="sec-head reveal">
+   <div><p class="eyebrow">AnchorMap vs Artemis Map Check</p><h2>Why audit several maps instead of drawing one?</h2></div>
+   <p class="lead">AnchorMap (Gildenblat and Pahnke) is one way to place cells in 2-D. Artemis Map Check uses it as one of six candidates and tests each one, so a PI can see whether the distances in a figure can be defended.</p>
+  </div>
+  <div class="cmp reveal">
+   <div class="cmp-col">
+    <h3>AnchorMap</h3>
+    <ul>
+     <li>One dimensionality-reduction algorithm: t-SNE with added anchors.</li>
+     <li>Outputs one 2-D map per dataset.</li>
+     <li>Aims to keep both local neighbourhoods and the large-scale layout.</li>
+    </ul>
+   </div>
+   <div class="cmp-col me">
+    <h3>Artemis Map Check</h3>
+    <ul>
+     <li>Benchmarks six embeddings (AnchorMap, UMAP, t-SNE, PaCMAP, PHATE, PCA) against distances in the same 50-component PCA space.</li>
+     <li>Flags where UMAP or t-SNE changes distances between cell types or lineage stages, using lines between cell-type centres coloured by their true distance.</li>
+     <li>Ties the maps to marker-gene biology: each marker is shown with its role, for example <i>MS4A1</i> (CD20, a B-cell surface marker) or <i>Gata1</i> (master regulator of erythroid and megakaryocyte fate).</li>
+     <li>Gives each map a Map Trust Score from 0 to 100, the mean of its local fidelity (trustworthiness, continuity) and its global fidelity (distance rho, DEMaP, centroid order).</li>
+    </ul>
+   </div>
+  </div>
+  <div class="morph reveal" id="morphBox">
+   <div class="ctl">
+    <span class="lbl">Morph the map to</span>
+    <div class="seg" id="morphSeg"></div>
+    <button class="chip" id="morphPlay" type="button" aria-pressed="true">Pause auto-morph</button>
+   </div>
+   <div class="morphgrid">
+    <div class="pnl me"><div class="cv"><span class="ptitle" id="morphTitle">UMAP</span><canvas id="morphCv" aria-label="Map morphing between embedding methods"></canvas></div><div class="pcap" id="morphCap"></div></div>
+    <div class="trust" id="trustBox"></div>
+   </div>
+   <p class="caption"><b class="t">Figure 2.</b> One panel that moves every cell from its position on one embedding to its position on another over 700 ms, for the dataset chosen above. Cells keep their cell-type colour. Each method's coordinates are rotated and reflected to best match PC1 and PC2 and scaled to unit spread, so the motion shows how clusters are rearranged, not a change of scale. The Map Trust Score beside the panel is computed from the scores in Table 2: local fidelity is the mean of trustworthiness and continuity, global fidelity is the mean of distance rho, DEMaP and centroid order, and the score is 100 times their average. Takeaway: <b>watch which clusters UMAP and t-SNE pull apart or push together compared with AnchorMap, then check the scores.</b></p>
+  </div>
+ </div>
+</section>
+
+<div class="stick" id="stick">
+ <div class="wrap">
+  <span class="hint">Dataset for every figure below</span>
+  <div class="seg" data-role="ds"></div>
+ </div>
+</div>
+
+<section class="band" id="why">
+ <div class="wrap">
+  <div class="sec-head reveal">
+   <div><p class="eyebrow">Why check a map?</p><h2>Do maps that keep neighbours also keep the layout?</h2></div>
+   <p class="lead">t-SNE and UMAP place each cell next to its nearest neighbours. The space between clusters is not part of their objective, so two clusters drawn side by side can be far apart in expression space. If a figure is read that way, the layout needs a check.</p>
+  </div>
+  <div class="answer" id="whyAns"></div>
+  <div class="two">
+   <div>
+    <p>We score each map two ways. <b>Local scores</b> ask whether each cell's nearest neighbours stay near it: 10-nearest-neighbour recall, trustworthiness and continuity. <b>Global scores</b> ask whether distances across the whole map follow the data: Spearman correlation of pairwise distances, and the correlation of distances between cell-type centroids.</p>
+    <p>A map in the upper right keeps both. The same scores are computed for both datasets; switch datasets in the bar above.</p>
+   </div>
+   <figure class="chart" style="margin:0"><svg id="scatter" viewBox="0 0 640 440" role="img" aria-label="Local versus global score for six embeddings"></svg></figure>
+  </div>
+  <p class="caption" id="whyCap"></p>
+ </div>
+</section>
+
+<section class="band sea" id="demo">
+ <div class="wrap">
+  <div class="sec-head reveal">
+   <div><p class="eyebrow">Interactive distance demo</p><h2>If you pick one cell, which map shows who is really close to it?</h2></div>
+   <p class="lead">Click or tap any cell in any panel. Every cell is then coloured by its true distance from that cell in the 50-component PCA space, in six bands. On a faithful map the bands form rings around the picked cell.</p>
+  </div>
+  <div class="ctl">
+   <span class="lbl">Pick a starting cell from</span>
+   <div class="seg" id="demoGroups"></div>
+   <button class="chip" id="demoClear" type="button">Clear selection</button>
+  </div>
+  <div class="ctl"><span class="ramp"><span>near</span><span class="bar"></span><span>far</span></span><span class="hint" id="demoInfo">No cell picked. Colours show cell type.</span></div>
+  <div class="grid6" id="demoGrid"></div>
+  <p class="caption" id="demoCap"></p>
+ </div>
+</section>
+
+<section class="band" id="groups">
+ <div class="wrap">
+  <div class="sec-head reveal">
+   <div><p class="eyebrow">Cell-type layout</p><h2>Can you trust which cell types look close?</h2></div>
+   <p class="lead">Lines run from one cell type's centroid to every other centroid. Line colour is the real distance between those centroids in PCA space. On a faithful map, lines that look longer on the page are bluer.</p>
+  </div>
+  <div class="ctl"><span class="lbl">Start the lines from</span><div class="seg" id="grpStart"></div><span class="lbl">Compare with</span><select id="grpOther" aria-label="Method to compare with AnchorMap"></select></div>
+  <div class="ctl"><span class="ramp"><span>near</span><span class="bar"></span><span>far</span></span></div>
+  <div class="grid3" id="grpGrid"></div>
+  <div class="tscroll" style="margin-top:16px"><table id="grpTable"></table></div>
+  <p class="caption" id="grpCap"></p>
+ </div>
+</section>
+
+<section class="band sea" id="shepard">
+ <div class="wrap">
+  <div class="sec-head reveal">
+   <div><p class="eyebrow">Pairwise distances</p><h2>Do distances on the map follow distances in the data?</h2></div>
+   <p class="lead">Each square takes 60,000 random pairs of cells and ranks them by distance in PCA space (across) and on the map (up). A faithful map gives a thin diagonal. Rho is the Spearman rank correlation.</p>
+  </div>
+  <div class="grid6" id="shepGrid"></div>
+  <p class="caption" id="shepCap"></p>
+ </div>
+</section>
+
+<section class="band" id="genes">
+ <div class="wrap">
+  <div class="sec-head reveal">
+   <div><p class="eyebrow">Marker genes</p><h2>Where do the marker genes land on each map?</h2></div>
+   <p class="lead">Pick a marker gene. Each cell is coloured by its log-normalised expression, so you can see whether a lineage marker stays in one region or is split across the map.</p>
+  </div>
+  <div class="ctl"><span class="lbl">Gene</span><div class="seg" id="geneChips"></div></div>
+  <p class="hint" id="geneDesc"></p>
+  <div class="ctl"><span class="ramp"><span>low</span><span class="bar" style="background:linear-gradient(90deg,#e6e8ea,#f1b7cf,#c2417a,#5e1440)"></span><span>high</span></span></div>
+  <div class="grid6" id="geneGrid"></div>
+  <p class="caption" id="geneCap"></p>
+ </div>
+</section>
+
+<section class="band sea" id="scores">
+ <div class="wrap">
+  <div class="sec-head reveal">
+   <div><p class="eyebrow">Scores</p><h2>How does each map score on neighbours and on layout?</h2></div>
+   <p class="lead">Six embeddings, default settings, seed 0, scored by the same code. Higher is better for every column. The best value in each column is marked.</p>
+  </div>
+  <div class="tscroll"><table id="scoreTable"></table></div>
+  <p class="caption" id="scoreCap"></p>
+  <details><summary>What the columns measure</summary>
+   <p><b>10-NN recall</b>: share of each cell's 10 nearest neighbours in PCA space that are also among its 10 nearest on the map.</p>
+   <p><b>Trustworthiness</b>: penalises cells that are close on the map but far apart in the data (k = 10).</p>
+   <p><b>Continuity</b>: penalises cells that are close in the data but far apart on the map (k = 10).</p>
+   <p><b>Distance rho</b>: Spearman correlation between pairwise distances in PCA space and on the map, over 200,000 random pairs.</p>
+   <p><b>DEMaP</b>: Spearman correlation between geodesic distances along a 15-nearest-neighbour graph in PCA space and distances on the map, from 500 source cells.</p>
+   <p><b>Centroid order</b>: Spearman correlation of distances between cell-type centroids, PCA space against the map.</p>
+  </details>
+ </div>
+</section>
+
+<section class="band" id="how">
+ <div class="wrap">
+  <div class="sec-head reveal">
+   <div><p class="eyebrow">How we ran it</p><h2>What does Artemis Map Check do, step by step?</h2></div>
+   <p class="lead">Map Check takes the embedding a lab already uses, adds alternatives, and reports which distances on each map can be read and which cannot. Every step writes its output to a file, and every number on this page is read from those files.</p>
+  </div>
+  <div class="steps">
+   <div class="step reveal"><i>1</i><h3>Ingest</h3><p>Load the public count matrix and published cell-type labels. PBMC 3k from the cellxgene example data, Paul 2015 from the scanpy data mirror.</p></div>
+   <div class="step reveal"><i>2</i><h3>QC and PCA</h3><p>Normalise to 10,000 counts per cell, log1p, pick 2,000 highly variable genes, scale, and take 50 principal components. This space is the reference for every distance.</p></div>
+   <div class="step reveal"><i>3</i><h3>Embed</h3><p>Run AnchorMap 0.2.0, openTSNE 1.0.4, umap-learn 0.5.12, PaCMAP 0.9.1, PHATE 2.0.0 and PCA, each at its defaults with seed 0, on the same 50 components.</p></div>
+   <div class="step reveal"><i>4</i><h3>Verify</h3><p>Score local and global fidelity, count how often each map puts the other cell types in the right distance order, and export the coordinates and scores for this page.</p></div>
+  </div>
+  <div class="codegrid" style="margin-top:26px">
+   <div class="codebox">
+    <div class="codetabs" id="codeTabs"></div>
+    <pre id="codeView" tabindex="0"></pre>
+    <p class="note">Replay of the actual run. The scripts are in the project folder under src/.</p>
+   </div>
+   <div>
+    <h3>Why add AnchorMap to the toolbox</h3>
+    <p>AnchorMap runs the t-SNE objective and adds anchors: point landmarks and cluster centres that pull the layout toward distances in the data. In these two datasets that mainly changes where cell types sit relative to each other, which is what the cell-type and distance figures above test.</p>
+    <p>No single map wins every score. On PBMC 3k, PHATE and UMAP score higher than AnchorMap on DEMaP, the geodesic measure. Map Check reports that next to the wins, so the choice of map follows the question: neighbours for annotation, layout for reading relationships between cell types.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band sea refs" id="refs">
+ <div class="wrap">
+  <div class="sec-head reveal">
+   <div><p class="eyebrow">References</p><h2>Where do the methods, data and scores come from?</h2></div>
+   <p class="lead">AnchorMap and its project page are the work of Jacob Gildenblat and Jens Pahnke. This page reuses their comparison design, including the click-to-colour distance view and the lines between groups, and applies it to single-cell data.</p>
+  </div>
+  <p>Gildenblat J, Pahnke J. AnchorMap: dimensionality reduction that preserves the global layout. Software, BSD-3-Clause. <a href="https://jacobgil.github.io/anchormap/">jacobgil.github.io/anchormap</a>, <a href="https://github.com/jacobgil/anchormap">github.com/jacobgil/anchormap</a>.</p>
+  <p>Gildenblat J, Pahnke J. Dimensionality reduction with strong global structure preservation. Pattern Analysis and Applications 29, 38 (2026). <a href="https://doi.org/10.1007/s10044-025-01585-9">doi:10.1007/s10044-025-01585-9</a>.</p>
+  <p>van der Maaten L, Hinton G. Visualizing data using t-SNE. Journal of Machine Learning Research 9, 2579-2605 (2008). Run here with openTSNE: Poličar PG, Stražar M, Zupan B. Journal of Statistical Software 109 (2024).</p>
+  <p>McInnes L, Healy J, Melville J. UMAP: Uniform Manifold Approximation and Projection for dimension reduction. arXiv:1802.03426 (2018).</p>
+  <p>Wang Y, Huang H, Rudin C, Shaposhnik Y. Understanding how dimension reduction tools work: an empirical approach to deciphering t-SNE, UMAP, TriMap, and PaCMAP for data visualization. Journal of Machine Learning Research 22 (2021).</p>
+  <p>Moon KR, van Dijk D, Wang Z, et al. Visualizing structure and transitions in high-dimensional biological data. Nature Biotechnology 37, 1482-1492 (2019). Source of PHATE and of the DEMaP score.</p>
+  <p>Venna J, Kaski S. Local multidimensional scaling. Neural Networks 19, 889-899 (2006). Source of trustworthiness and continuity.</p>
+  <p>Zheng GXY, Terry JM, Belgrader P, et al. Massively parallel digital transcriptional profiling of single cells. Nature Communications 8, 14049 (2017). PBMC 3k data from 10x Genomics, with the cell-type labels from the scanpy preprocessing tutorial.</p>
+  <p>Paul F, Arkin Y, Giladi A, et al. Transcriptional heterogeneity and lineage commitment in myeloid progenitors. Cell 163, 1663-1677 (2015).</p>
+ </div>
+</section>
+
+<section class="band join" id="join">
+ <div class="wrap">
+  <h2>Join the hunt today.</h2>
+  <p>Let's sift through big data together to galvanize your research. Send us the embedding your lab uses and we will check which distances on it can be read.</p>
+  <a class="btn" href="https://calendar.app.google/Gcn7m6neU3P3ktQA8">Book a demo</a>
+  <a class="btn alt" href="mailto:lbeharry@alumni.caltech.edu">Email Logan</a>
+ </div>
+</section>
+<footer><div class="wrap"><span>Artemis Biolabs. Logan Beharry, Founder &amp; CEO. Bella Germano, Co-founder &amp; COO. Emma Nemes, Intern.</span><span>Public data only: PBMC 3k and Paul et al. 2015.</span></div></footer>
+<div class="tip" id="tip"></div>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function(){
+ const d=document.documentElement, el=document.getElementById('intro');
+ if(!el) return;
+ if(!d.classList.contains('intro-on')){el.remove(); window.dispatchEvent(new Event('introdone')); return;}
+ let done=false;
+ function finish(){ if(done) return; done=true; try{sessionStorage.setItem('artemis_mapcheck_intro','1')}catch(e){}
+  el.classList.add('out'); d.classList.remove('intro-on'); window.dispatchEvent(new Event('introdone')); setTimeout(function(){el.remove()},800); }
+ document.getElementById('skip').addEventListener('click', finish);
+ document.addEventListener('keydown', function k(e){if(e.key==='Escape'){finish(); document.removeEventListener('keydown',k)}});
+ setTimeout(finish, 4300);
+})();
+</script>
+
+</body>
+</html>
